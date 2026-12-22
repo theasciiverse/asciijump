@@ -38,6 +38,15 @@ int sl_screen_size_changed;
 
 static void resize_handler(int sig)
 {
+#ifdef _WIN32
+	/* Asciiverse: no TIOCGWINSZ or SIGWINCH on Windows; S-Lang asks
+	   the console, once at the start */
+	(void)sig;
+	SLtt_get_screen_size();
+	sl_screen_height = SLtt_Screen_Rows;
+	sl_screen_width = SLtt_Screen_Cols;
+	sl_screen_size_changed++;
+#else
 	struct winsize size;
 	
 	if (ioctl(1, TIOCGWINSZ, &size) == 0) {
@@ -47,6 +56,7 @@ static void resize_handler(int sig)
 	}
 
 	signal(sig, resize_handler);
+#endif
 }
 
 static void int_handler(int x)

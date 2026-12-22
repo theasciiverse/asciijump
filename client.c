@@ -4,6 +4,11 @@
 #define CLIENT_C
 #include "client.h"
 
+#ifdef _WIN32
+/* Asciiverse: a Winsock socket is written with send(), not write() */
+#define write(s, b, n) send((s), (b), (int)(n), 0)
+#endif
+
 
 char *cl_name = "foo";
 char *cl_server = "127.0.0.1";
@@ -108,6 +113,13 @@ static void cl_net(void)
 	
 	// this state is set when something wrong.
 	state = A_menu;
+
+#ifdef _WIN32
+	{	/* Asciiverse: Winsock wants starting first */
+		WSADATA wsa;
+		WSAStartup(MAKEWORD(2, 2), &wsa);
+	}
+#endif
 	
 	if ((cl_socket = socket(PF_INET, SOCK_STREAM, 0)) == -1) {
 		cl_display(ERR, "socket() faild - cannot continue"); 

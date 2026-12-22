@@ -2,9 +2,21 @@
 #define CLIENT_H
 #ifdef  CLIENT_C
 #include <sys/types.h>	// connect()
+#ifdef _WIN32
+/* Asciiverse: Windows' headers use DATADIR and VERSION as names */
+#pragma push_macro("DATADIR")
+#pragma push_macro("VERSION")
+#undef DATADIR
+#undef VERSION
+#define WIN32_LEAN_AND_MEAN
+#include <winsock2.h>
+#pragma pop_macro("DATADIR")
+#pragma pop_macro("VERSION")
+#else
 #include <netdb.h>	// gethostbyname()
 #include <netinet/in.h>	// htons()
 #include <sys/socket.h>	// connect()
+#endif
 #include <stdlib.h>	// exit()
 #include <stdio.h>	// perror()
 #include <string.h>	// strlen()

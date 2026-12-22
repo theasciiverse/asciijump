@@ -22,7 +22,9 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "config.h"
+#ifndef _WIN32
 #include <sys/ioctl.h>
+#endif
 #include <signal.h>
 #ifdef HAVE_SLANG_H
 #include <slang.h>

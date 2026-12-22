@@ -3,6 +3,17 @@
 
 #define XFNC_C
 #include "xfnc.h"
+#ifdef _WIN32
+/* Asciiverse: Windows' headers use DATADIR and VERSION as names */
+#pragma push_macro("DATADIR")
+#pragma push_macro("VERSION")
+#undef DATADIR
+#undef VERSION
+#define WIN32_LEAN_AND_MEAN
+#include <winsock2.h>
+#pragma pop_macro("DATADIR")
+#pragma pop_macro("VERSION")
+#endif
 
 char *xgetcwd()
 {
@@ -109,7 +120,13 @@ char *xread(int fd)
 			line = xrealloc(line, length*sofc);
 		}
 		 
+#ifdef _WIN32
+		/* Asciiverse: xread() reads sockets only, which Windows
+		   reads with recv() */
+		recv(fd, &line[i], (int)sofc, 0);
+#else
 		read(fd, &line[i], sofc);
+#endif
 //		if (read(fd, &line[i], sofc) == -1) 
 //			perror(">> read faild ");
 			

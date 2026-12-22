@@ -30,7 +30,9 @@ You	 = 'y'
 #include <time.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+#ifndef _WIN32
 #include <sys/wait.h>
+#endif
 static int hill_readconf(char *filename);
 #else 
 extern char *hill_name;

@@ -62,6 +62,14 @@ static const char *hl_record_dir(void)
 
 	if (dir)
 		return dir;
+#ifdef _WIN32
+	/* Asciiverse: %APPDATA%\asciijump\ on Windows, which has no HOME */
+	if ((home = getenv("APPDATA")) != NULL) {
+		dir = strglue(home, "/asciijump/", "");
+		mkdir(dir, 0755);
+		return dir;
+	}
+#endif
 	if (access(VARDIR, W_OK) == 0 || (home = getenv("HOME")) == NULL)
 		return dir = VARDIR;
 	dir = strglue(home, "/.asciijump/", "");

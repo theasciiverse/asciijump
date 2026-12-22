@@ -49,6 +49,21 @@ static int init(void)
 	// ASCIIJUMP_DATADIR overrides the compiled-in data folder (relocated installs)
 	if ((datadir = getenv("ASCIIJUMP_DATADIR")) == NULL)
 		datadir = DATADIR;
+#ifdef _WIN32
+	/* Asciiverse: on Windows, with no start script to set it, the
+	   folder asciijump.exe is in, where gfx\ and hills\ are */
+	if (getenv("ASCIIJUMP_DATADIR") == NULL) {
+		char *exe = NULL, *slash;
+		if (_get_pgmptr(&exe) == 0 && exe != NULL &&
+		    (exe = strdup(exe)) != NULL) {
+			if ((slash = strrchr(exe, '\\')) != NULL ||
+			    (slash = strrchr(exe, '/')) != NULL) {
+				*slash = '\0';
+				datadir = exe;
+			}
+		}
+	}
+#endif
 	gfxdir = strdglue(datadir, "gfx");
 	hilldir = strdglue(datadir, "hills");
 	// skin init

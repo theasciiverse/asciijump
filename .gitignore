@@ -11,3 +11,5 @@
 /.slang/
 /stage/
 /dist/
+/build/
+/stage-win/

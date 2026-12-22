@@ -55,5 +55,31 @@ name (Reiner Herrmann), and the GCC 15 build fix (Adrian Bunk). Tagged
 
 ## Not built
 
-- Windows. Network play (aj-server and "join a game") is in the build but
-  untested here.
+- aj-server on Windows: it waits on `poll()` over its socket and the
+  console together, which Windows' `WSAPoll()` cannot do. Network play
+  (aj-server and "join a game") is in the other builds but untested here.
+
+## Windows
+
+Windows x64 (`x86_64-pc-windows-gnu`) and ARM64 (`aarch64-pc-windows-gnu`),
+added 2026-12-22: the client, `asciijump.exe`, with `gfx\` and `hills\`
+beside it. `asciiverse/build-windows.sh` builds it in MSYS2 with clang
+(UCRT64 on `windows-2025`, CLANGARM64 on `windows-11-arm`) against S-Lang
+2.3.3, the same pinned tarball as the other builds, made with S-Lang's own
+Windows makefile (`mkmake WIN32 MINGW32`) and linked statically; S-Lang
+draws in the Windows console. Packaging files: `asciiverse/win-compat.h`,
+included before every file, for the POSIX calls MinGW lacks (`mkdir()`
+with a mode), and `asciiverse/win/` for Unix-only headers.
+
+Changes for it, all under `_WIN32`:
+
+- `main.c`: the data folder is the one `asciijump.exe` is in, unless
+  ASCIIJUMP_DATADIR says otherwise (there is no start script on Windows).
+- `hill.c`: hill records are kept in `%APPDATA%\asciijump\`.
+- `slang.c`, `include/slangwrap.h`: the screen size comes from S-Lang
+  (`SLtt_get_screen_size()`); Windows has no `TIOCGWINSZ` or `SIGWINCH`.
+- `client.c`, `include/client.h`, `xfnc.c`, `include/xfnc.h`: "join a
+  game" through Winsock (started with `WSAStartup()`, `send()` and
+  `recv()` for `write()` and `read()` on the socket); `windows.h` is
+  included with the build's `DATADIR` and `VERSION` set aside, since its
+  headers use both names. No `sys/wait.h`.
