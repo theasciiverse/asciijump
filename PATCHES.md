@@ -83,3 +83,10 @@ Changes for it, all under `_WIN32`:
   `recv()` for `write()` and `read()` on the socket); `windows.h` is
   included with the build's `DATADIR` and `VERSION` set aside, since its
   headers use both names. No `sys/wait.h`.
+
+- **macOS archives carried over.** The macOS archives in v1.0.2.beta-av.3 are the ones
+  from v1.0.2.beta-av.2, unchanged: this release changed nothing the Mac build compiles
+  (Windows-only code, behind `_WIN32`), and GitHub's Mac runners were
+  oversubscribed. The workflow's `macos` job is off (`if: ${{ false }}`)
+  and `macos-carry` downloads them instead; remove the `if` to build them
+  again.
